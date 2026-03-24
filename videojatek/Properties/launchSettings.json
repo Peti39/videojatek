@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "videojatek": {
+      "commandName": "Project"
+    },
+    "stat": {
+      "commandName": "Project",
+      "commandLineArgs": "--stat"
+    }
+  }
+}

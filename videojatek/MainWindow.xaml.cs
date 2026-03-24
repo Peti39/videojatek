@@ -37,34 +37,51 @@ namespace videojatek
 			catch (Exception ex)
 			{
 				Console.WriteLine("No adatbázis: " + ex.Message);
+				Application.Current.Shutdown();
 			}
             gameDataGame.ItemsSource = jatekok;
 		}
 
 		private void deleteButtonClick(object sender, RoutedEventArgs e)
 		{
-			try
+			MessageBoxResult mresult = MessageBox.Show("Biztosan törölsz?","Megerősítő",MessageBoxButton.YesNo,MessageBoxImage.Question);
+			if (mresult == MessageBoxResult.Yes)
 			{
-				var selected = gameDataGame.SelectedItem as Jatekok;
-				if (selected == null) 
+				try
 				{
-					MessageBox.Show("Válaszon ki egy adatot a törléshez", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
-					return;
-				}
-				MySqlConnection conn = new MySqlConnection(ConnString);
-				conn.Open();
-				List<Jatekok> result = new List<Jatekok>();
+					var selected = gameDataGame.SelectedItem as Jatekok;
+					if (selected == null)
+					{
+						MessageBox.Show("Válaszon ki egy adatot a törléshez", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+						return;
+					}
+					MySqlConnection conn = new MySqlConnection(ConnString);
+					conn.Open();
+					List<Jatekok> result = new List<Jatekok>();
 
-				string sql = $"DELETE FROM `jatekok` WHERE `id`={selected.Id};";
-				//MessageBox.Show(sql);
-				MySqlCommand cmd = new MySqlCommand(sql, conn);
-				cmd.ExecuteReader();
+					string sql = $"DELETE FROM `jatekok` WHERE `id`=@Id;";
+					MySqlCommand com = new MySqlCommand(sql, conn);
+					com.Parameters.AddWithValue("@Id", selected.Id);
+					//MessageBox.Show(sql);
+					
+					var done = com.ExecuteReader();
+					if (done != null)
+					{
+						MessageBox.Show("Sikeres törlés");
+					}
+					else
+					{
+						MessageBox.Show("Törlés sikertelen", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+					}
+
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+					Application.Current.Shutdown();
+				}
+				LoadData();
 			}
-			catch (Exception ex) 
-			{
-				MessageBox.Show(ex.Message,"Hiba",MessageBoxButton.OK,MessageBoxImage.Error);
-			}
-			LoadData();
 		}
 	}
 }
